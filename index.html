@@ -3,6 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Google Analytics 4（評估 ID：G-END3K9N8C6）。from_fb：網址帶 fbclid 或來自 FB／IG 時記為 yes，記錄後把 fbclid 從網址列移除 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-END3K9N8C6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+(function () {
+  var url = new URL(location.href);
+  var ref = "";
+  try { ref = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {}
+  var fromFb = url.searchParams.has("fbclid") || /(^|\.)(facebook|instagram)\.com$/.test(ref);
+  try {
+    if (fromFb) sessionStorage.setItem("from_fb", "yes");
+    else if (sessionStorage.getItem("from_fb") === "yes") fromFb = true;
+  } catch (e) {}
+  gtag("js", new Date());
+  gtag("config", "G-END3K9N8C6", { from_fb: fromFb ? "yes" : "no" });
+  if (url.searchParams.has("fbclid")) {
+    url.searchParams.delete("fbclid");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  }
+})();
+</script>
 <meta name="description" content="張老師台中實體小班課程（北區中山路）：刮痧拔罐基礎保健班 NT$3,980、專業經絡按摩師證照班 NT$20,000（兩天 14 小時，含證照費）、家庭保健班 NT$1,980，零基礎可報名，線上選梯次付款。">
 <link rel="canonical" href="https://volderlu.github.io/meitung159/">
 <meta property="og:type" content="website">
@@ -817,11 +839,29 @@ for (const group of groups) {
     return url;
   }
   group.addEventListener("change", syncPayment);
+  const courseName = group.querySelector("h3").textContent.trim();
+  const coursePrice = Number(group.querySelector(".price").textContent.replace(/\D*NT\$([\d,]+).*/s, "$1").replace(/,/g, "")) || 0;
   button.addEventListener("click", () => {
     const url = syncPayment();
-    if (url) window.location.assign(url);
+    if (!url) return;
+    const session = options.find(option => option.checked).dataset.session;
+    let left = false;
+    const go = () => { if (!left) { left = true; window.location.assign(url); } };
+    // GA4：先送 begin_checkout 再跳綠界，最多等 1 秒
+    gtag("event", "begin_checkout", {
+      currency: "TWD",
+      value: coursePrice,
+      course_session: session,
+      items: [{ item_id: session, item_name: courseName, price: coursePrice, quantity: 1 }],
+      transport_type: "beacon",
+      event_callback: go
+    });
+    setTimeout(go, 1000);
   });
   syncPayment();
+}
+for (const link of document.querySelectorAll('a[href*="line.me"]')) {
+  link.addEventListener("click", () => gtag("event", "contact_line", { link_url: link.href, transport_type: "beacon" }));
 }
 if (availablePayments === totalSessions) document.getElementById("payment-status").hidden = true;
 else if (availablePayments) { const status = document.getElementById("payment-status"); status.hidden = false; status.textContent = "部分梯次已開放付款，請先選擇日期。"; }
