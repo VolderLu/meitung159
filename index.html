@@ -693,7 +693,7 @@ footer.site-footer{text-align:center}
     <h2 id="video-title">走進張老師的課堂</h2>
     <p class="video-intro"><span class="video-teaser">一起看看我們都在學什麼吧！</span></p>
     <div class="media video-frame">
-      <iframe src="https://www.youtube-nocookie.com/embed/Upj3vFBU1z0?playsinline=1"
+      <iframe data-src="https://www.youtube-nocookie.com/embed/Upj3vFBU1z0?playsinline=1"
         title="張老師招生影片" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
         allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
     </div>
@@ -959,5 +959,11 @@ for (const slot of document.querySelectorAll('[data-media]')) {
     if (!drag && !reducedMotion.matches && !document.hidden && !carousel.matches(":hover, :focus-within")) goTo(index + 1);
   }, 2000);
 }
+</script>
+<script>
+// YouTube 播放器等頁面載入完才載入，避免拖慢首屏（換影片時改上方 iframe 的 data-src）
+addEventListener("load", () => setTimeout(() => {
+  for (const frame of document.querySelectorAll("iframe[data-src]")) frame.src = frame.dataset.src;
+}, 1500));
 </script>
 </body></html>
